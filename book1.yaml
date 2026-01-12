@@ -1,0 +1,31 @@
+---
+- name: Backup files and mark originals as old
+  hosts: servers
+  become: yes
+
+  vars:
+    backup_dir: "/tmp/backup/{{ ansible_date_time.date }}_{{ ansible_date_time.time }}"
+    files_to_backup:
+      - Abc.java
+      - xyz.java
+    source_path: "/opt/harini"
+
+  tasks:
+
+    - name: Create timestamped backup directory
+      file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Backup files to /tmp/backup
+      copy:
+        src: "{{ source_path }}/{{ item }}"
+        dest: "{{ backup_dir }}/{{ item }}"
+        remote_src: yes
+      loop: "{{ files_to_backup }}"
+
+    - name: Rename original files in /opt/harini to .old
+      command: mv "{{ source_path }}/{{ item }}" "{{ source_path }}/{{ item }}.old"
+      loop: "{{ files_to_backup }}"
+
